@@ -7,6 +7,18 @@ const nextConfig = {
       process.env.NEXT_PUBLIC_ESIGN_ADVANCED_RECIPIENTS_ENABLED ??
       'false',
   },
+  // Composio only accepts a public OAuth callback URL, and Metis is Tailscale-only,
+  // so Composio returns here and the browser carries on to Metis. Next.js passes the
+  // query string (session_uri) through.
+  async redirects() {
+    return [
+      {
+        source: '/metis/connections/callback',
+        destination: 'https://metis.fireworks-ai.cloud/api/v1/connections/callback',
+        permanent: false,
+      },
+    ]
+  },
   // Remove experimental.appDir as it's now stable in Next.js 14
   async rewrites() {
     const isProductionDeployment = process.env.NEXT_PUBLIC_APP_ENV === 'production'
